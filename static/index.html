@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sales Intelligence</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script>
+tailwind.config={theme:{extend:{fontFamily:{sans:['Inter','system-ui','sans-serif']},colors:{surface:{DEFAULT:'#08080d',card:'#111118',elevated:'#181820',hover:'#1e1e2a'},border:{DEFAULT:'#1c1c28',light:'#252536'},accent:{DEFAULT:'#8b5cf6',hover:'#7c3aed',muted:'rgba(139,92,246,0.12)',glow:'rgba(139,92,246,0.08)'},mute:'#6b6b7b',text:{primary:'#eeeef2',secondary:'#9d9daf',dim:'#5c5c6e'},success:'#34d399',warn:'#fbbf24',danger:'#f87171'},transitionDuration:{DEFAULT:'150ms'}}}}</script>
+<style>
+*,*::before,*::after{box-sizing:border-box}
+body{background:#08080d;color:#eeeef2;-webkit-font-smoothing:antialiased}
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#1c1c28;border-radius:4px}
+.output-box{background:#0d0d16;border:1px solid #1c1c28;border-radius:10px;padding:1.75rem 2rem;font-family:'Inter',system-ui,sans-serif;font-size:1rem;line-height:1.85;white-space:pre-wrap;color:#d4d4dc;letter-spacing:0.01em}
+.subject-badge{background:rgba(139,92,246,0.08);border:1px solid rgba(139,92,246,0.15);border-radius:8px;padding:0.75rem 1rem;font-size:0.8125rem;color:#a78bfa;margin-bottom:1rem;display:flex;align-items:center;justify-content:space-between}
+.btn-primary{all:unset;background:linear-gradient(135deg,#8b5cf6,#7c3aed);color:#fff;font-weight:600;font-size:0.875rem;padding:12px 28px;border-radius:10px;cursor:pointer;transition:all .15s ease;text-align:center;width:100%;letter-spacing:0.01em}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 24px rgba(139,92,246,0.25)}
+.btn-primary:disabled{opacity:0.35;cursor:not-allowed;transform:none;box-shadow:none}
+.btn-ghost{all:unset;color:#9d9daf;font-size:0.8125rem;font-weight:500;padding:8px 16px;border-radius:8px;cursor:pointer;transition:all .15s ease;border:1px solid #1c1c28;text-align:center}
+.btn-ghost:hover{color:#eeeef2;border-color:#252536;background:#111118}
+.btn-copy{all:unset;color:#8b5cf6;font-size:0.75rem;font-weight:600;cursor:pointer;padding:4px 10px;border-radius:6px;transition:all .15s ease}
+.btn-copy:hover{background:rgba(139,92,246,0.1)}
+.btn-copy:active{background:rgba(139,92,246,0.2)}
+input,textarea,select{background:#0a0a12!important;border:1px solid #1c1c28!important;border-radius:8px!important;padding:10px 14px!important;color:#eeeef2!important;font-family:'Inter',sans-serif!important;font-size:0.8125rem!important;outline:none!important;transition:all .15s ease;width:100%!important;line-height:1.5}
+input:focus,textarea:focus,select:focus{border-color:#8b5cf6!important;box-shadow:0 0 0 3px rgba(139,92,246,0.1)!important}
+textarea{resize:vertical;min-height:120px}
+select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b6b7b' stroke-width='2' stroke-linecap='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");background-position:right 12px center;background-repeat:no-repeat;padding-right:40px!important}
+select option{background:#111118;color:#eeeef2}
+label{display:block;font-size:0.6875rem;font-weight:600;color:#5c5c6e;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:6px}
+.segmented{display:flex;background:#0a0a12;border:1px solid #1c1c28;border-radius:10px;padding:3px;gap:2px}
+.segmented button{flex:1;border:none;background:transparent;color:#6b6b7b;padding:9px 16px;border-radius:8px;font-size:0.8125rem;font-weight:500;cursor:pointer;transition:all .15s ease;font-family:'Inter',sans-serif}
+.segmented button:hover{color:#eeeef2}
+.segmented button.active{background:#181820;color:#eeeef2;box-shadow:0 1px 3px rgba(0,0,0,0.3)}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:8px;cursor:pointer;transition:all .15s ease;font-size:0.8125rem;font-weight:500;color:#6b6b7b;margin-bottom:1px}
+.nav-item:hover{background:#111118;color:#9d9daf}
+.nav-item.active{background:rgba(139,92,246,0.1);color:#a78bfa;font-weight:600}
+.nav-item svg{width:17px;height:17px;flex-shrink:0;opacity:0.6}
+.nav-item.active svg{opacity:1}
+.master-card{background:#111118;border:1px solid #1c1c28;border-radius:12px;padding:14px 16px;cursor:pointer;transition:all .15s ease;position:relative}
+.master-card:hover{border-color:#252536;background:#181820;transform:translateY(-1px);box-shadow:0 4px 16px rgba(0,0,0,0.2)}
+.master-card.selected{border-color:#8b5cf6;background:rgba(139,92,246,0.08);box-shadow:0 0 0 1px rgba(139,92,246,0.2),0 4px 20px rgba(139,92,246,0.1)}
+.master-card .master-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.slide-in{animation:slideIn .25s ease}
+@keyframes slideIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+details summary{cursor:pointer;list-style:none;transition:color .15s ease;font-size:0.75rem;color:#6b6b7b;font-weight:500}
+details summary::-webkit-details-marker{display:none}
+details summary:hover{color:#eeeef2}
+.dim-bar{height:5px;border-radius:3px;background:#1c1c28;overflow:hidden}
+.dim-fill{height:100%;border-radius:3px;transition:width .4s ease}
+.penalty-tag{display:inline-block;background:rgba(248,113,113,0.1);color:#f87171;padding:3px 10px;border-radius:5px;font-size:0.6875rem;font-weight:500;margin:2px 3px 2px 0}
+.warn-tag{display:inline-block;background:rgba(251,191,36,0.1);color:#fbbf24;padding:3px 10px;border-radius:5px;font-size:0.6875rem;font-weight:500;margin:2px 3px 2px 0}
+.spinner{width:32px;height:32px;border:2.5px solid rgba(139,92,246,0.15);border-top-color:#8b5cf6;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.toast{position:fixed;bottom:24px;right:24px;background:#181820;border:1px solid #252536;border-radius:10px;padding:10px 18px;font-size:0.8125rem;color:#eeeef2;z-index:100;animation:slideIn .25s ease;box-shadow:0 8px 32px rgba(0,0,0,0.4)}
+.fade-out{animation:fadeOut .3s ease forwards}
+@keyframes fadeOut{to{opacity:0;transform:translateY(8px)}}
+</style>
+</head>
+<body class="font-sans antialiased">
+<div class="flex h-screen overflow-hidden">
+
+<!-- SIDEBAR -->
+<aside class="w-60 flex-shrink-0 flex flex-col bg-[#0b0b12] border-r border-[#1c1c28]">
+  <div class="px-5 pt-6 pb-5">
+    <h1 class="text-lg font-extrabold tracking-tight text-text-primary">Sales<span class="text-accent">Intel</span></h1>
+    <p class="text-[0.6875rem] text-text-dim mt-0.5">Persuasion Engine</p>
+  </div>
+  <nav class="flex-1 px-3 space-y-0.5" id="nav">
+    <div class="nav-item active" data-mode="generate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Generate Copy</div>
+    <div class="nav-item" data-mode="rewrite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>Rewrite Copy</div>
+    <div class="nav-item" data-mode="audit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>Website Audit</div>
+    <div class="nav-item" data-mode="subjects"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>Subject Lines</div>
+    <div class="nav-item" data-mode="ctas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>CTA Generator</div>
+  </nav>
+  <div class="px-5 py-4 border-t border-border text-[0.6875rem] text-text-dim space-y-0.5">
+    <p>127 frameworks • 9 masters • 8 categories</p>
+  </div>
+</aside>
+
+<main class="flex-1 overflow-y-auto" id="main-content">
+<div class="max-w-3xl mx-auto px-10 py-10">
+<div id="panel-generate"></div>
+<div id="panel-rewrite" class="hidden"></div>
+<div id="panel-audit" class="hidden"></div>
+<div id="panel-subjects" class="hidden"></div>
+<div id="panel-ctas" class="hidden"></div>
+</div>
+</main>
+</div>
+
+<script>
+let currentMode='generate',promptMode=false,selectedMaster='hormozi',selectedCategory='cold_email';
+
+const categories=[{id:'cold_email',label:'Cold Email'},{id:'follow_up',label:'Follow-Up'},{id:'warm_email',label:'Warm Email'},{id:'sales_letter',label:'Sales Letter'},{id:'landing_page',label:'Landing Page'},{id:'ad_copy',label:'Ad Copy'},{id:'social_post',label:'Social Post'},{id:'vsl_script',label:'VSL Script'}];
+const masters=[{id:'hormozi',name:'Alex Hormozi',tone:'Direct & Mathematical',color:'#8b5cf6'},{id:'halbert',name:'Gary Halbert',tone:'Personal & Story-Driven',color:'#f59e0b'},{id:'ogilvy',name:'David Ogilvy',tone:'Authoritative & Factual',color:'#3b82f6'},{id:'kennedy',name:'Dan Kennedy',tone:'Contrarian & No-B.S.',color:'#ef4444'},{id:'sugarman',name:'Joe Sugarman',tone:'Psychological & Curious',color:'#10b981'},{id:'carlton',name:'John Carlton',tone:'Raw & Conversational',color:'#f97316'},{id:'schwartz',name:'Eugene Schwartz',tone:'Strategic & Precise',color:'#06b6d4'},{id:'belfort',name:'Jordan Belfort',tone:'Commanding & Urgent',color:'#ec4899'},{id:'voss',name:'Chris Voss',tone:'Calm & Tactical',color:'#6366f1'}];
+const industries=['','SaaS / Tech','E-commerce / D2C','B2B Services','Real Estate','Finance / Insurance','Health / Wellness','Solar / Energy','Coaching / Consulting','Agency / Marketing','Education / Info','Local Services','Medical / Dental','Legal','Other'];
+
+async function api(path,body){const res=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});if(!res.ok){const e=await res.json().catch(()=>({detail:res.statusText}));throw new Error(e.detail||res.statusText)}return res.json()}
+function escapeHTML(s){return(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function showPanel(m){document.querySelectorAll('[id^="panel-"]').forEach(p=>p.classList.add('hidden'));const p=document.getElementById('panel-'+m);if(p)p.classList.remove('hidden');currentMode=m;document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));document.querySelector(`[data-mode="${m}"]`)?.classList.add('active');renderPanel(m)}
+function renderPanel(m){if(m==='generate')renderGenerate();else if(m==='rewrite')renderRewrite();else if(m==='audit')renderAudit();else if(m==='subjects')renderSubjects();else if(m==='ctas')renderCTAs()}
+function loadingHTML(msg){return`<div class="flex flex-col items-center justify-center py-24"><div class="spinner mb-5"></div><p class="text-sm text-mute">${msg}</p></div>`}
+function selectMaster(id){selectedMaster=id;document.querySelectorAll('.master-card').forEach(c=>c.classList.remove('selected'));document.getElementById('master-'+id)?.classList.add('selected')}
+function copyToClipboard(text,label){navigator.clipboard.writeText(text).then(()=>{const t=document.createElement('div');t.className='toast';t.textContent=label||'Copied!';document.body.appendChild(t);setTimeout(()=>{t.classList.add('fade-out');setTimeout(()=>t.remove(),300)},1500)})}
+function masterCardsHTML(){return masters.map(m=>`<div class="master-card ${m.id===selectedMaster?'selected':''}" onclick="selectMaster('${m.id}')" id="master-${m.id}"><div class="flex items-center gap-2.5"><span class="master-dot" style="background:${m.color};box-shadow:0 0 8px ${m.color}40"></span><span class="text-sm font-semibold text-text-primary">${m.name}</span></div><p class="text-xs text-mute mt-1.5 ml-[18px]">${m.tone}</p></div>`).join('')}
+function dimHTML(dims){if(!dims)return'';const l={hook_power:'Hook Power',specificity:'Specificity',conversational_tone:'Conversational',clarity:'Clarity',objection_handling:'Objections',cta_quality:'CTA',headline_strength:'Headline',offer_strength:'Offer',trust_and_proof:'Trust & Proof',positioning:'Positioning',emotional_impact:'Emotion',curiosity:'Curiosity',emotional_pull:'Emotional Pull'};return Object.entries(dims).map(([k,v])=>`<div class="mb-3"><div class="flex justify-between text-[0.6875rem] mb-1.5"><span class="text-mute">${l[k]||k}</span><span class="font-semibold">${v}/10</span></div><div class="dim-bar"><div class="dim-fill" style="width:${Math.max(3,v*10)}%;background:${v>=7?'#34d399':v>=4?'#fbbf24':'#f87171'}"></div></div></div>`).join('')}
+function penaltyHTML(p){if(!p||!p.length)return'';const hi=p.filter(x=>x.severity==='high'),me=p.filter(x=>x.severity!=='high');return(hi.length?`<p class="text-xs text-danger mb-2">${hi.length} critical issues</p>`:'')+hi.map(x=>`<span class="penalty-tag">${x.type}: ${x.text}</span>`).join(' ')+(me.length?me.map(x=>`<span class="warn-tag">${x.type}: ${x.text}</span>`).join(' '):'')}
+
+// ===== GENERATE =====
+function renderGenerate(){
+  document.getElementById('panel-generate').innerHTML=`
+    <div class="slide-in"><h2 class="text-[1.75rem] font-extrabold text-text-primary tracking-tight mb-1">Generate Copy</h2><p class="text-sm text-mute mb-8">Write persuasive copy in the voice of legendary copywriters — backed by 127 proven frameworks</p>
+    <label>Input Mode</label><div class="segmented mb-8"><button class="active" id="seg-structured" onclick="setInputMode(false)">Structured Form</button><button id="seg-prompt" onclick="setInputMode(true)">Free Prompt</button></div>
+    <div class="grid grid-cols-2 gap-5 mb-8"><div><label>Category</label><select id="gen-category" onchange="selectedCategory=this.value" class="text-text-primary">${categories.map(c=>`<option value="${c.id}" ${c.id===selectedCategory?'selected':''}>${c.label}</option>`).join('')}</select></div><div><label>Industry</label><select id="gen-industry" class="text-text-primary">${industries.map(i=>`<option ${!i?'selected':''}>${i||'Any Industry'}</option>`).join('')}</select></div></div>
+    <label>Personalization</label>
+    <div class="segmented mb-8" id="pers-depth"><button class="active" data-pers="generic" onclick="setPers(this)">Generic</button><button data-pers="semi" onclick="setPers(this)">Semi</button><button data-pers="hyper" onclick="setPers(this)">Hyper</button></div>
+    <div id="hyper-url-input" class="hidden mb-5"><label>Website URL to scrape for context</label><input id="hyper-url" placeholder="https://their-website.com"></div>
+    <label>Master Style</label><div class="grid grid-cols-3 gap-2.5 mb-8" id="master-grid">${masterCardsHTML()}</div>
+    <div id="structured-inputs"><div class="grid grid-cols-2 gap-5 mb-5"><div><label>What are you offering?*</label><input id="gen-offer" placeholder="e.g. Free solar savings audit — exact savings in 2 minutes"></div><div><label>Target audience</label><input id="gen-audience" placeholder="e.g. California homeowners, $200+ electric bills"></div></div><div class="grid grid-cols-2 gap-5 mb-5"><div><label>Pain points</label><input id="gen-pain" placeholder="e.g. Rising bills, blackouts, climate guilt"></div><div><label>Desired outcome</label><input id="gen-outcome" placeholder="e.g. $0 electric bill"></div></div><details class="mb-5"><summary>Advanced options</summary><div class="grid grid-cols-2 gap-5 mt-4"><div><label>Key benefits</label><input id="gen-benefits" placeholder="e.g. Save $2,400/yr, 25yr warranty"></div><div><label>What makes you different?</label><input id="gen-diff" placeholder="e.g. Only 5-star installer — 300+ reviews"></div><div><label>Price</label><input id="gen-price" placeholder="e.g. $0 down, $99/mo"></div><div><label>Extra context</label><input id="gen-extra" placeholder="e.g. 48-hour flash sale"></div></div></details></div>
+    <div id="prompt-inputs" class="hidden"><label>Describe what you need</label><textarea id="gen-prompt" placeholder="e.g. Write a cold email to solar homeowners in California who have $300+ electric bills. Offer a free savings calculator. Sound like Alex Hormozi — direct, no fluff, ROI-driven. Subject line should feel personal, not marketing." rows="5" class="mb-8"></textarea></div>
+    <button class="btn-primary" id="gen-btn" onclick="runGenerate()">Generate Copy</button><div id="gen-output" class="mt-8"></div></div>`;
+}
+
+let persLevel='generic';
+function setPers(btn){persLevel=btn.dataset.pers;document.querySelectorAll('#pers-depth button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');document.getElementById('hyper-url-input').classList.toggle('hidden',persLevel!=='hyper')}
+function setInputMode(v){promptMode=v;document.getElementById('seg-structured').classList.toggle('active',!v);document.getElementById('seg-prompt').classList.toggle('active',v);const s=document.getElementById('structured-inputs');const p=document.getElementById('prompt-inputs');if(v){s.classList.add('hidden');p.classList.remove('hidden')}else{p.classList.add('hidden');s.classList.remove('hidden')}}
+
+async function runGenerate(){
+  const btn=document.getElementById('gen-btn'),out=document.getElementById('gen-output');
+  btn.disabled=true;btn.textContent='Writing...';out.innerHTML=loadingHTML('Generating with master persuasion techniques...');
+  try{
+    const data=await api('/api/generate',{style:selectedMaster,category:selectedCategory,prompt_mode:promptMode,industry:document.getElementById('gen-industry')?.value||'',custom_prompt:document.getElementById('gen-prompt')?.value||'',offer:document.getElementById('gen-offer')?.value||'',audience:document.getElementById('gen-audience')?.value||'',pain_points:document.getElementById('gen-pain')?.value||'',desired_outcome:document.getElementById('gen-outcome')?.value||'',key_benefits:document.getElementById('gen-benefits')?.value||'',differentiation:document.getElementById('gen-diff')?.value||'',price:document.getElementById('gen-price')?.value||'',extra_context:document.getElementById('gen-extra')?.value||'',personalization:persLevel,hyper_url:persLevel==='hyper'?document.getElementById('hyper-url')?.value||'':''});
+    const master=masters.find(m=>m.id===selectedMaster),headline=data.headline||'',body=data.body||'',cta=data.cta||'',slop=data.slop||{};
+    const isEmail=selectedCategory==='cold_email'||selectedCategory==='follow_up'||selectedCategory==='warm_email';
+    const fullOutput=isEmail?body:`${headline}\n\n${body}${cta?'\n\n'+cta:''}`;
+    const slopBad=slop.critical_count>0;
+    out.innerHTML=`<div class="slide-in">
+      <div class="flex items-start justify-between mb-5"><div><p class="text-sm font-semibold text-text-primary">${master?.name||''} — ${selectedCategory.replace(/_/g,' ')}</p><p class="text-xs text-mute mt-0.5">${data.framework_used||''}</p></div><div class="flex gap-2"><button class="btn-ghost" onclick="runGenerate()" style="border-color:#8b5cf6;color:#a78bfa">⟳ Regenerate</button><button class="btn-ghost" onclick="copyToClipboard('${escapeHTML(fullOutput).replace(/'/g,"\\'")}','Copy copied')">📋 Copy All</button></div></div>
+      ${headline?`<div class="subject-badge"><span>SUBJECT: ${escapeHTML(headline)}</span><button class="btn-copy" onclick="copyToClipboard('${escapeHTML(headline).replace(/'/g,"\\'")}','Subject copied')">Copy</button></div>`:''}
+      <div class="output-box">${escapeHTML(body)}</div>
+      ${!isEmail&&cta?`<div class="subject-badge mt-3" style="border-color:rgba(52,211,153,0.15);background:rgba(52,211,153,0.06)"><span>CTA: ${escapeHTML(cta)}</span><button class="btn-copy" style="color:#34d399" onclick="copyToClipboard('${escapeHTML(cta).replace(/'/g,"\\'")}','CTA copied')">Copy</button></div>`:''}
+      ${data.why_this_works?`<p class="text-sm text-text-secondary mt-4 p-4 rounded-xl" style="background:#111118;border:1px solid #1c1c28">${data.why_this_works}</p>`:''}
+      ${slop.total_issues>0?`<details class="mt-4"><summary>${slopBad?'⚠️':'ℹ️'} Slop Check — ${slop.total_issues} issue${slop.total_issues>1?'s':''}</summary><div class="mt-3 p-4 rounded-xl" style="background:#111118;border:1px solid #1c1c28">${penaltyHTML(slop.issues)}</div></details>`:''}
+    </div>`;
+  }catch(e){out.innerHTML=`<div class="p-5 rounded-xl mt-6" style="background:rgba(248,113,113,0.06);border:1px solid rgba(248,113,113,0.15)"><p class="text-sm text-danger font-medium">${e.message}</p></div>`}
+  btn.disabled=false;btn.textContent='Generate Copy';
+}
+
+// ===== REWRITE =====
+function renderRewrite(){document.getElementById('panel-rewrite').innerHTML=`<div class="slide-in"><h2 class="text-[1.75rem] font-extrabold text-text-primary tracking-tight mb-1">Rewrite Existing Copy</h2><p class="text-sm text-mute mb-8">Transform mediocre copy using the exact frameworks of world-class copywriters</p><div class="grid grid-cols-2 gap-5 mb-6"><div class="col-span-2"><textarea id="rw-original" placeholder="Paste your copy — cold email, landing page, ad, VSL, anything..." rows="6"></textarea></div><div><label>Copy Type</label><select id="rw-type" class="text-text-primary"><option>email</option><option>landing page</option><option>ad</option><option>vsl</option></select></div><div><label>Business</label><input id="rw-business" placeholder="e.g. Solar, SaaS"></div></div><button class="btn-primary" onclick="runRewrite()">Rewrite Copy</button><div id="rw-output" class="mt-8"></div></div>`}
+async function runRewrite(){const out=document.getElementById('rw-output');out.innerHTML=loadingHTML('Rewriting...');try{const data=await api('/api/rewrite',{original_text:document.getElementById('rw-original').value,copy_type:document.getElementById('rw-type').value,business_type:document.getElementById('rw-business').value});out.innerHTML=`<div class="slide-in"><div class="grid grid-cols-2 gap-5"><div><label>Original</label><div class="output-box text-xs opacity-60">${escapeHTML(document.getElementById('rw-original').value)}</div></div><div><label>Rewritten</label><div class="output-box">${escapeHTML(data.headline||'')}\n\n${escapeHTML(data.body||'')}${data.cta?'\n\n'+escapeHTML(data.cta):''}</div></div></div>${data.framework_used?`<p class="text-xs text-mute mt-3">${data.framework_used}</p>`:''}</div>`}catch(e){out.innerHTML=`<div class="p-5 rounded-xl mt-6" style="background:rgba(248,113,113,0.06);border:1px solid rgba(248,113,113,0.15)"><p class="text-sm text-danger font-medium">${e.message}</p></div>`}}
+
+// ===== AUDIT =====
+function renderAudit(){document.getElementById('panel-audit').innerHTML=`<div class="slide-in"><h2 class="text-[1.75rem] font-extrabold text-text-primary tracking-tight mb-1">Website Audit</h2><p class="text-sm text-mute mb-8">Analyze any landing page — find every conversion leak</p><div class="flex gap-3 mb-6"><input id="audit-url" placeholder="https://example.com" class="flex-1"><button class="btn-primary" style="width:auto;padding:12px 32px" onclick="runAudit()">Audit Page</button></div><div id="audit-output"></div></div>`}
+async function runAudit(){const out=document.getElementById('audit-output');out.innerHTML=loadingHTML('Scraping and analyzing page...');try{const data=await api('/api/audit',{url:document.getElementById('audit-url').value});const sc=data.conversion_score||0;const fHTML=(data.prioritized_fixes||[]).slice(0,8).map(f=>`<div class="p-4 rounded-xl mb-3" style="background:#111118;border:1px solid #1c1c28"><p class="text-sm font-semibold text-text-primary">#${f.rank} <span class="text-[0.6875rem] ${f.rank<=2?'text-danger':f.rank<=4?'text-warn':'text-mute'}">${f.rank<=2?'CRITICAL':f.rank<=4?'HIGH':'MEDIUM'}</span></p><p class="text-sm text-text-secondary mt-1">${f.problem||''}</p><p class="text-xs text-mute mt-1.5">${f.fix||''}</p></div>`).join('');out.innerHTML=`<div class="slide-in"><div class="flex items-center gap-6 mb-6"><div class="score-ring flex-shrink-0" style="border:3px solid ${sc>=70?'#34d399':sc>=40?'#fbbf24':'#f87171'};color:${sc>=70?'#34d399':sc>=40?'#fbbf24':'#f87171'}">${sc}</div><p class="text-sm text-mute">Conversion Score</p></div><div class="grid grid-cols-2 gap-x-8 gap-y-1 mb-8">${dimHTML(data.dimensions)}</div><label class="mb-3">Prioritized Fixes</label>${fHTML}${(data.rewritten_headlines||[]).length?`<div class="grid grid-cols-2 gap-5 mt-6"><div><label>Headlines</label>${data.rewritten_headlines.map(h=>`<p class="text-sm p-3 rounded-lg mb-2" style="background:#111118;border:1px solid #1c1c28">${h}</p>`).join('')}</div><div><label>CTAs</label>${data.rewritten_ctas.map(c=>`<p class="text-sm p-3 rounded-lg mb-2" style="background:#111118;border:1px solid #1c1c28;color:#34d399">${c}</p>`).join('')}</div></div>`:''}</div>`}catch(e){out.innerHTML=`<div class="p-5 rounded-xl mt-6" style="background:rgba(248,113,113,0.06);border:1px solid rgba(248,113,113,0.15)"><p class="text-sm text-danger font-medium">${e.message}</p></div>`}}
+
+// ===== SUBJECTS =====
+function renderSubjects(){document.getElementById('panel-subjects').innerHTML=`<div class="slide-in"><h2 class="text-[1.75rem] font-extrabold text-text-primary tracking-tight mb-1">Subject Line Lab</h2><p class="text-sm text-mute mb-8">Generate subject lines that force opens</p><div class="grid grid-cols-2 gap-5 mb-5"><div><label>Email topic*</label><input id="sub-topic" placeholder="e.g. Free solar savings audit invite"></div><div><label>Audience</label><input id="sub-audience" placeholder="e.g. Homeowners with $200+ bills"></div></div><div class="mb-5"><label>Email context</label><textarea id="sub-context" placeholder="What's the email about?" rows="2"></textarea></div><button class="btn-primary" onclick="runSubjects()">Generate 12 Subject Lines</button><div id="sub-output" class="mt-8"></div></div>`}
+async function runSubjects(){const out=document.getElementById('sub-output');out.innerHTML=loadingHTML('Crafting subject lines...');try{const data=await api('/api/subjects',{topic:document.getElementById('sub-topic').value,audience:document.getElementById('sub-audience').value,body_context:document.getElementById('sub-context').value});out.innerHTML=`<div class="slide-in">${data.top_pick?`<div class="p-5 rounded-xl mb-6" style="background:#111118;border:1px solid #8b5cf6"><p class="text-[0.6875rem] text-mute uppercase tracking-wider mb-1">Top Pick • ${data.open_rate_prediction||''}</p><p class="text-base font-semibold text-text-primary">${data.top_pick}</p><p class="text-xs text-mute mt-1">${data.why_top_pick_works||''}</p></div>`:''}${(data.subject_lines||[]).map((l,i)=>`<p class="text-sm p-3 rounded-lg mb-2" style="background:#111118;border:1px solid #1c1c28;color:#d4d4dc">${i+1}. ${l}</p>`).join('')}</div>`}catch(e){out.innerHTML=`<p class="text-sm text-danger mt-6 font-medium">${e.message}</p>`}}
+
+// ===== CTAs =====
+function renderCTAs(){document.getElementById('panel-ctas').innerHTML=`<div class="slide-in"><h2 class="text-[1.75rem] font-extrabold text-text-primary tracking-tight mb-1">CTA Generator</h2><p class="text-sm text-mute mb-8">Generate CTAs that convert</p><div class="grid grid-cols-2 gap-5 mb-5"><div><label>Offer*</label><input id="cta-offer" placeholder="e.g. Free solar savings audit"></div><div><label>Audience</label><input id="cta-audience" placeholder="e.g. California homeowners"></div></div><div class="grid grid-cols-2 gap-5 mb-6"><div><label>Action</label><select id="cta-action" class="text-text-primary"><option>schedule a call</option><option>get a free audit</option><option>download a resource</option><option>sign up</option><option>make a purchase</option><option>book a demo</option><option>join a waitlist</option></select></div><div><label>Medium</label><select id="cta-medium" class="text-text-primary"><option>email</option><option>landing page</option><option>ad</option><option>button</option></select></div></div><button class="btn-primary" onclick="runCTAs()">Generate CTAs</button><div id="cta-output" class="mt-8"></div></div>`}
+async function runCTAs(){const out=document.getElementById('cta-output');out.innerHTML=loadingHTML('Generating CTAs...');try{const data=await api('/api/ctas',{offer:document.getElementById('cta-offer').value,audience:document.getElementById('cta-audience').value,desired_action:document.getElementById('cta-action').value,medium:document.getElementById('cta-medium').value});const labels={micro_commitment:'Micro-Commitment',benefit_driven:'Benefit-Driven',curiosity:'Curiosity',urgency:'Urgency',risk_reversal:'Risk Reversal',directive:'Direct',assumptive:'Assumptive',social_proof:'Social Proof'};out.innerHTML=`<div class="slide-in">${data.top_pick?`<div class="p-5 rounded-xl mb-6" style="background:#111118;border:1px solid #8b5cf6"><p class="text-[0.6875rem] text-mute uppercase tracking-wider mb-1">Best CTA</p><p class="text-base font-semibold text-text-primary">${data.top_pick}</p><p class="text-xs text-mute mt-1">${data.why_top_pick_works||''}</p></div>`:''}<div class="grid grid-cols-2 gap-2.5 mb-6">${Object.entries(labels).map(([k,l])=>data.cta_by_type?.[k]?`<div class="p-3.5 rounded-lg" style="background:#111118;border:1px solid #1c1c28"><p class="text-[0.6875rem] text-mute mb-1">${l}</p><p class="text-sm text-text-primary">${data.cta_by_type[k]}</p></div>`:'').join('')}</div><label>All Options</label>${(data.cta_options||[]).map((o,i)=>`<p class="text-sm p-2.5" style="color:#d4d4dc">${i+1}. ${o}</p>`).join('')}</div>`}catch(e){out.innerHTML=`<p class="text-sm text-danger mt-6 font-medium">${e.message}</p>`}}
+
+document.querySelectorAll('.nav-item').forEach(i=>i.addEventListener('click',()=>showPanel(i.dataset.mode)));
+renderPanel('generate');
+</script>
+</body>
+</html>

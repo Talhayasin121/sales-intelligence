@@ -1,0 +1,2 @@
+﻿
+tailwind.config={theme:{extend:{fontFamily:{sans:['Inter','system-ui','sans-serif']},colors:{surface:{DEFAULT:'#08080d',card:'#111118',elevated:'#181820',hover:'#1e1e2a'},border:{DEFAULT:'#1c1c28',light:'#252536'},accent:{DEFAULT:'#8b5cf6',hover:'#7c3aed',muted:'rgba(139,92,246,0.12)',glow:'rgba(139,92,246,0.08)'},mute:'#6b6b7b',text:{primary:'#eeeef2',secondary:'#9d9daf',dim:'#5c5c6e'},success:'#34d399',warn:'#fbbf24',danger:'#f87171'},transitionDuration:{DEFAULT:'150ms'}}}}

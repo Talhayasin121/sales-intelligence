@@ -1,0 +1,24 @@
+[project]
+name = "sales-intelligence"
+version = "0.1.0"
+description = "AI Sales Intelligence System - Local-first persuasion and conversion optimization"
+requires-python = ">=3.11"
+dependencies = [
+    "streamlit>=1.32",
+    "groq>=0.9",
+    "sentence-transformers>=2.7",
+    "qdrant-client>=1.9",
+    "playwright>=1.42",
+    "beautifulsoup4>=4.12",
+    "pydantic>=2.6",
+    "requests>=2.31",
+    "python-dotenv>=1.0",
+    "lxml>=5.1",
+]
+
+[project.scripts]
+sales-intel = "main:main"
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
