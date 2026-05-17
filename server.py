@@ -97,6 +97,10 @@ async def generate(req: GenerateRequest):
     headline = rewrite.get("headline_or_subject", "")
     cta = rewrite.get("cta", "")
 
+    import re
+    body = re.sub(r'(?im)^\s*\d+\.\s*(?:PERSONAL OBSERVATION|THE PAIN|THE OFFER|THE WHY|THE ASK|REFERENCE LAST EMAIL|NEW VALUE|OFFER REPEATED|CONNECTION REFERENCE|WHY WRITING NOW|EXECUTIVE SUMMARY|THE PROBLEM|THE SOLUTION|INVESTMENT|GUARANTEE|NEXT STEP|SETUP|DISCOVERY|DEMO|CLOSE)(?:\s*\([^)]*\))?\s*:?\s*\n*', '', body)
+    body = body.strip()
+
     from app.agents.slop_detector import check
     slop = check(f"{headline}\n{body}\n{cta}")
 
@@ -185,6 +189,28 @@ async def get_styles():
     from app.agents.styles import MASTER_STYLES
     return {k: {"name": v["name"], "tone": v["tone"], "framework": v["framework"]}
             for k, v in MASTER_STYLES.items()}
+
+
+class SequenceRequest(BaseModel):
+    offer: str = ""
+    audience: str = ""
+    industry: str = ""
+    touch_count: str = "5"
+    channels: str = "email"
+
+
+@app.post("/api/sequence")
+async def build_sequence(req: SequenceRequest):
+    try:
+        from app.agents.sequence_builder import SequenceBuilderAgent
+        from app.pipeline.base import run_agent
+        agent = SequenceBuilderAgent()
+        result = await asyncio.to_thread(run_agent, agent,
+            {"offer": req.offer, "audience": req.audience, "industry": req.industry,
+             "touch_count": req.touch_count, "channels": req.channels})
+        return result
+    except Exception as e:
+        raise HTTPException(500, str(e))
 
 
 @app.get("/api/health")
